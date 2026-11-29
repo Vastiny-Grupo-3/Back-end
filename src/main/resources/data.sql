@@ -1,15 +1,22 @@
 -- Dados de exemplo do Vastiny (MySQL; tabelas criadas pelo Hibernate a partir das @Entity).
--- COMO USAR: suba a aplicação uma vez (para as tabelas existirem), pare, e rode este script.
--- Banco recém-criado: não há contas antes deste script.
+-- COMO USAR: recrie o banco (DROP DATABASE vastiny; CREATE DATABASE vastiny;), suba a aplicação uma vez
+-- para as tabelas nascerem, pare e rode este script.
 -- LOGIN DE TESTE (todas as contas): admin@vastiny.com / Vastiny123
 --   (mariana@vastiny.com e carlos@vastiny.com têm a mesma senha). Só para desenvolvimento.
--- Período das vendas: 22/08/2026 a 25/10/2026.
+-- Vendas finalizadas de 22/08/2026 a 25/10/2026 (números 1 a 63). Clientes EMPRESA (ids 2, 4 e 6)
+-- pagam o preço de empresa; os demais e as vendas sem cliente, o preço do consumidor.
 USE vastiny;
+
+-- Tabelas do modelo antigo que não existem mais (só em bancos que vieram da versão anterior).
+DROP TABLE IF EXISTS item_carrinho;
+DROP TABLE IF EXISTS carrinho;
+DROP TABLE IF EXISTS valor_peca;
+DROP TABLE IF EXISTS valor_produto;
 
 -- Para limpar e rodar de novo (descomente):
 -- SET FOREIGN_KEY_CHECKS = 0;
--- TRUNCATE item_venda; TRUNCATE venda; TRUNCATE item_carrinho; TRUNCATE carrinho;
--- TRUNCATE movimentacao_estoque; TRUNCATE produto; TRUNCATE categoria;
+-- TRUNCATE item_venda; TRUNCATE venda; TRUNCATE sequencia_venda; TRUNCATE movimentacao_estoque;
+-- TRUNCATE produto_cadastro; TRUNCATE produto; TRUNCATE categoria;
 -- TRUNCATE cliente_versao; TRUNCATE cliente; TRUNCATE usuario;
 -- SET FOREIGN_KEY_CHECKS = 1;
 
@@ -19,7 +26,7 @@ INSERT INTO usuario (id, nome, email, senha, data_cadastro) VALUES
   (2, 'Mariana Souza', 'mariana@vastiny.com', '$2a$10$py5DPZeAqyPkSlDhlWi.O.Q1u3VvXfrcYpfzJ.Yo.hiGimD0wyAR.', '2026-08-01 09:10:00'),
   (3, 'Carlos Lima', 'carlos@vastiny.com', '$2a$10$py5DPZeAqyPkSlDhlWi.O.Q1u3VvXfrcYpfzJ.Yo.hiGimD0wyAR.', '2026-08-05 14:30:00');
 
--- CLIENTE (tipo: PESSOA_FISICA ou EMPRESA; ids 2, 4 e 6 são empresas)
+-- CLIENTE (tipo: PESSOA_FISICA ou EMPRESA)
 INSERT INTO cliente (id, nome, telefone, descricao, tipo, data_cadastro) VALUES
   (1, 'Eduardo Ribeiro', '(11) 98765-4321', '', 'PESSOA_FISICA', '2026-08-02 09:00:00'),
   (2, 'Auto Peças Silva', '(11) 3456-7890', '', 'EMPRESA', '2026-08-03 09:00:00'),
@@ -30,8 +37,7 @@ INSERT INTO cliente (id, nome, telefone, descricao, tipo, data_cadastro) VALUES
   (7, 'Juliana Costa', '(11) 98888-1122', '', 'PESSOA_FISICA', '2026-08-08 09:00:00'),
   (8, 'Roberto Nunes', NULL, '', 'PESSOA_FISICA', '2026-08-09 09:00:00');
 
--- CLIENTE_VERSAO (uma versão do cadastro de cada cliente).
--- Se você corrigir o campo para "descricao", troque o nome da coluna abaixo.
+-- CLIENTE_VERSAO (uma versão do cadastro de cada cliente)
 INSERT INTO cliente_versao (fk_cliente, nome, telefone, descricao, tipo, data_alteracao) VALUES
   (1, 'Eduardo Ribeiro', '(11) 98765-4321', '', 'PESSOA_FISICA', '2026-08-02'),
   (2, 'Auto Peças Silva', '(11) 3456-7890', '', 'EMPRESA', '2026-08-03'),
@@ -50,76 +56,250 @@ INSERT INTO categoria (id, nome, nivel_critico, nivel_ruim, nivel_medio, nivel_b
   (4, 'Acessórios', 0, 5, 12, 25, '2026-08-01 09:00:00', '2026-08-01 09:00:00'),
   (5, 'Buzinas', 0, 4, 10, 20, '2026-08-01 09:00:00', '2026-08-01 09:00:00');
 
--- PRODUTO (valor_compra = o que a empresa pagou; preco_empresa = compra + 60% da margem; preco_consumidor = preço de tabela)
-INSERT INTO produto (id, descricao, foto, qtd_estoque, codigo1, codigo2, codigo3, codigo4, fk_categoria, valor_compra, preco_empresa, preco_consumidor, ativo, data_cadastro) VALUES
-  (1, 'Soquete Lâmpada H7', NULL, 50, 'SQ-001', NULL, NULL, NULL, 2, 6.50, 10.10, 12.50, 1, '2026-08-01 10:00:00'),
-  (2, 'Soquete Lâmpada H4', NULL, 9, 'SQ-002', NULL, NULL, NULL, 2, 7.00, 11.14, 13.90, 1, '2026-08-01 10:00:00'),
-  (3, 'Soquete Pingo T10 Universal', NULL, 60, 'SQ-003', 'SQ-003-B', NULL, NULL, 2, 1.20, 3.87, 5.65, 1, '2026-08-01 10:00:00'),
-  (4, 'Soquete Lâmpada H1', NULL, 22, 'SQ-004', NULL, NULL, NULL, 2, 6.00, 9.54, 11.90, 1, '2026-08-01 10:00:00'),
-  (5, 'Lâmpada H4 Super Branca 55W', NULL, 34, 'LP-001', NULL, NULL, NULL, 3, 9.00, 15.54, 19.90, 1, '2026-08-01 10:00:00'),
-  (6, 'Lâmpada Pingo LED T10 Branca (par)', NULL, 18, 'LP-002', 'LP-002-B', NULL, NULL, 3, 7.50, 11.94, 14.90, 1, '2026-08-01 10:00:00'),
-  (7, 'Lâmpada LED H7 6000K', NULL, 5, 'LP-003', NULL, NULL, NULL, 3, 28.00, 41.14, 49.90, 1, '2026-08-01 10:00:00'),
-  (8, 'Lâmpada Farol Xenon D2S', NULL, 12, 'LP-004', NULL, NULL, NULL, 3, 35.00, 52.94, 64.90, 1, '2026-08-01 10:00:00'),
-  (9, 'Chicote Elétrico Farol H4', NULL, 36, 'CH-001', 'CH-001-B', NULL, NULL, 1, 14.00, 23.54, 29.90, 1, '2026-08-01 10:00:00'),
-  (10, 'Chicote Relé 4 Pinos 40A', NULL, 20, 'CH-002', NULL, NULL, NULL, 1, 11.00, 19.34, 24.90, 1, '2026-08-01 10:00:00'),
-  (11, 'Chicote Buzina Universal', NULL, 3, 'CH-003', NULL, NULL, NULL, 1, 9.50, 16.94, 21.90, 1, '2026-08-01 10:00:00'),
-  (12, 'Chicote Bateria 25mm', NULL, 8, 'CH-004', 'CH-004-B', NULL, NULL, 1, 18.00, 29.94, 37.90, 1, '2026-08-01 10:00:00'),
-  (13, 'Fusível Lâmina Kit 10un', NULL, 45, 'AC-001', NULL, NULL, NULL, 4, 3.80, 7.46, 9.90, 1, '2026-08-01 10:00:00'),
-  (14, 'Fita Isolante Automotiva', NULL, 28, 'AC-002', NULL, NULL, NULL, 4, 2.10, 4.38, 5.90, 1, '2026-08-01 10:00:00'),
-  (15, 'Relé Auxiliar 12V 40A', NULL, 14, 'AC-003', 'AC-003-B', NULL, NULL, 4, 8.20, 13.42, 16.90, 1, '2026-08-01 10:00:00'),
-  (16, 'Terminal Olhal Kit 50un', NULL, 2, 'AC-004', NULL, NULL, NULL, 4, 5.50, 10.54, 13.90, 1, '2026-08-01 10:00:00'),
-  (17, 'Buzina Caracol 12V', NULL, 24, 'BZ-001', NULL, NULL, NULL, 5, 13.00, 21.94, 27.90, 1, '2026-08-01 10:00:00'),
-  (18, 'Buzina Eletrônica Dupla', NULL, 11, 'BZ-002', 'BZ-002-B', NULL, NULL, 5, 19.00, 31.54, 39.90, 1, '2026-08-01 10:00:00'),
-  (19, 'Buzina Moto 12V', NULL, 7, 'BZ-003', NULL, NULL, NULL, 5, 6.80, 12.26, 15.90, 1, '2026-08-01 10:00:00'),
-  (20, 'Buzina Ar Pneumática', NULL, 1, 'BZ-004', NULL, NULL, NULL, 5, 45.00, 71.94, 89.90, 1, '2026-08-01 10:00:00');
+-- PRODUTO (faixa_*: faixa própria; NULL = usa a da categoria. Produtos 3 e 20 têm faixa própria)
+INSERT INTO produto (id, descricao, foto, qtd_estoque, codigo1, codigo2, codigo3, codigo4, fk_categoria, valor_compra, preco_empresa, preco_consumidor, ativo, faixa_bom, faixa_medio, faixa_ruim, faixa_critico, data_cadastro) VALUES
+  (1, 'Soquete Lâmpada H7', NULL, 50, 'SQ-001', NULL, NULL, NULL, 2, 6.50, 10.10, 12.50, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (2, 'Soquete Lâmpada H4', NULL, 9, 'SQ-002', NULL, NULL, NULL, 2, 7.00, 11.14, 13.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (3, 'Soquete Pingo T10 Universal', NULL, 60, 'SQ-003', 'SQ-003-B', NULL, NULL, 2, 1.20, 3.87, 5.65, 1, 80, 50, 20, 0, '2026-08-01 10:00:00'),
+  (4, 'Soquete Lâmpada H1', NULL, 22, 'SQ-004', NULL, NULL, NULL, 2, 6.00, 9.54, 11.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (5, 'Lâmpada H4 Super Branca 55W', NULL, 34, 'LP-001', NULL, NULL, NULL, 3, 9.00, 15.54, 19.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (6, 'Lâmpada Pingo LED T10 Branca (par)', NULL, 18, 'LP-002', 'LP-002-B', NULL, NULL, 3, 7.50, 11.94, 14.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (7, 'Lâmpada LED H7 6000K', NULL, 5, 'LP-003', NULL, NULL, NULL, 3, 28.00, 41.14, 49.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (8, 'Lâmpada Farol Xenon D2S', NULL, 12, 'LP-004', NULL, NULL, NULL, 3, 35.00, 52.94, 64.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (9, 'Chicote Elétrico Farol H4', NULL, 36, 'CH-001', 'CH-001-B', NULL, NULL, 1, 14.00, 23.54, 29.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (10, 'Chicote Relé 4 Pinos 40A', NULL, 20, 'CH-002', NULL, NULL, NULL, 1, 11.00, 19.34, 24.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (11, 'Chicote Buzina Universal', NULL, 3, 'CH-003', NULL, NULL, NULL, 1, 9.50, 16.94, 21.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (12, 'Chicote Bateria 25mm', NULL, 8, 'CH-004', 'CH-004-B', NULL, NULL, 1, 18.00, 29.94, 37.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (13, 'Fusível Lâmina Kit 10un', NULL, 45, 'AC-001', NULL, NULL, NULL, 4, 3.80, 7.46, 9.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (14, 'Fita Isolante Automotiva', NULL, 28, 'AC-002', NULL, NULL, NULL, 4, 2.10, 4.38, 5.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (15, 'Relé Auxiliar 12V 40A', NULL, 14, 'AC-003', 'AC-003-B', NULL, NULL, 4, 8.20, 13.42, 16.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (16, 'Terminal Olhal Kit 50un', NULL, 2, 'AC-004', NULL, NULL, NULL, 4, 5.50, 10.54, 13.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (17, 'Buzina Caracol 12V', NULL, 24, 'BZ-001', NULL, NULL, NULL, 5, 13.00, 21.94, 27.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (18, 'Buzina Eletrônica Dupla', NULL, 11, 'BZ-002', 'BZ-002-B', NULL, NULL, 5, 19.00, 31.54, 39.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (19, 'Buzina Moto 12V', NULL, 7, 'BZ-003', NULL, NULL, NULL, 5, 6.80, 12.26, 15.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
+  (20, 'Buzina Ar Pneumática', NULL, 1, 'BZ-004', NULL, NULL, NULL, 5, 45.00, 71.94, 89.90, 1, 3, 2, 1, 0, '2026-08-01 10:00:00');
 
--- VENDA (valor_total = soma(qtd x preço) e valor_lucro = soma(qtd x (preço - custo)) dos itens)
-INSERT INTO venda (id, numero_venda, data_hora, valor_total, valor_lucro, fk_cliente, fk_usuario) VALUES
-  (1, 1, '2026-08-22 11:14:08', 22.60, 17.80, NULL, 1), (2, 2, '2026-08-23 09:43:47', 101.40, 52.20, NULL, 1), (3, 3, '2026-08-24 08:01:05', 125.00, 62.50, 5, 1), (4, 4, '2026-08-24 09:37:27', 389.40, 179.40, NULL, 2), (5, 5, '2026-08-25 11:32:38', 11.30, 8.90, 6, 1), (6, 6, '2026-08-27 11:45:41', 147.20, 79.20, 5, 2), (7, 7, '2026-08-27 16:26:14', 59.80, 31.80, NULL, 1), (8, 8, '2026-08-28 17:17:51', 25.00, 12.00, 1, 1), (9, 9, '2026-08-31 13:17:09', 14.90, 7.40, 2, 2), (10, 10, '2026-09-01 13:06:05', 92.95, 55.95, 1, 2),
-  (11, 11, '2026-09-02 09:22:54', 49.90, 25.90, 3, 1), (12, 12, '2026-09-02 17:30:00', 179.80, 89.80, 2, 2), (13, 13, '2026-09-03 10:15:00', 119.10, 59.10, 7, 2), (14, 14, '2026-09-03 17:16:51', 57.20, 28.20, NULL, 3), (15, 15, '2026-09-05 16:07:59', 131.95, 76.25, 8, 1), (16, 16, '2026-09-08 12:53:40', 23.60, 15.20, 1, 1), (17, 17, '2026-09-08 17:56:55', 119.70, 62.70, 3, 2), (18, 18, '2026-09-09 17:12:45', 100.65, 58.05, 3, 3), (19, 19, '2026-09-12 12:05:54', 55.80, 29.80, 5, 2), (20, 20, '2026-09-15 12:29:40', 67.10, 38.70, 3, 2),
-  (21, 21, '2026-09-16 10:23:22', 5.90, 3.80, 1, 1), (22, 22, '2026-09-17 18:17:44', 9.90, 6.10, 1, 3), (23, 23, '2026-09-19 11:10:29', 19.90, 10.90, 5, 1), (24, 24, '2026-09-19 18:10:34', 414.50, 207.30, 7, 3), (25, 25, '2026-09-21 18:44:35', 14.90, 7.40, NULL, 1), (26, 26, '2026-09-22 18:20:53', 39.90, 19.40, 8, 1), (27, 27, '2026-09-24 08:51:20', 74.30, 44.00, NULL, 3), (28, 28, '2026-09-25 12:04:13', 142.70, 83.30, 1, 3), (29, 29, '2026-09-26 13:13:41', 109.80, 55.80, 2, 3), (30, 30, '2026-09-26 15:25:56', 22.60, 17.80, 8, 1),
-  (31, 31, '2026-09-27 15:09:16', 65.70, 37.20, 2, 3), (32, 32, '2026-09-28 11:47:35', 123.30, 71.10, 8, 1), (33, 33, '2026-09-29 12:47:37', 55.60, 27.60, NULL, 2), (34, 34, '2026-09-29 14:57:37', 137.20, 71.90, 1, 2), (35, 35, '2026-09-30 13:14:08', 82.70, 44.30, 2, 1), (36, 36, '2026-10-01 08:55:07', 484.45, 228.25, 6, 3), (37, 37, '2026-10-01 15:05:48', 43.80, 24.80, 7, 1), (38, 38, '2026-10-02 18:10:50', 50.00, 24.00, 5, 2), (39, 39, '2026-10-03 17:04:24', 63.70, 41.50, 3, 2), (40, 40, '2026-10-05 15:33:16', 65.60, 37.20, 5, 3),
-  (41, 41, '2026-10-05 16:55:00', 34.90, 24.10, 2, 3), (42, 42, '2026-10-07 12:49:41', 54.35, 31.35, 5, 2), (43, 43, '2026-10-07 13:07:18', 246.80, 131.60, 6, 1), (44, 44, '2026-10-08 10:29:00', 72.75, 43.15, 3, 2), (45, 45, '2026-10-09 16:48:11', 23.80, 11.80, 5, 3), (46, 46, '2026-10-10 09:55:40', 112.20, 64.40, 8, 2), (47, 47, '2026-10-10 12:53:40', 11.80, 7.60, NULL, 3), (48, 48, '2026-10-11 17:12:09', 14.90, 7.40, 6, 3), (49, 49, '2026-10-12 10:34:49', 162.40, 88.40, 6, 3), (50, 50, '2026-10-13 08:38:20', 59.60, 29.60, 2, 3),
-  (51, 51, '2026-10-13 15:01:07', 62.50, 38.70, NULL, 3), (52, 52, '2026-10-14 12:15:03', 12.50, 6.00, 4, 1), (53, 53, '2026-10-15 17:05:05', 174.45, 96.85, 3, 2), (54, 54, '2026-10-16 09:48:34', 117.30, 59.30, 6, 2), (55, 55, '2026-10-17 10:42:30', 50.00, 24.00, 1, 2), (56, 56, '2026-10-18 10:16:33', 59.40, 36.60, 8, 2), (57, 57, '2026-10-19 14:13:59', 259.60, 119.60, 1, 2), (58, 58, '2026-10-19 16:48:46', 408.70, 204.70, 8, 3), (59, 59, '2026-10-20 12:25:42', 57.60, 29.20, 6, 3), (60, 60, '2026-10-21 15:57:33', 264.30, 122.80, 4, 1),
-  (61, 61, '2026-10-22 09:15:14', 36.80, 19.60, 4, 1), (62, 62, '2026-10-24 08:37:35', 13.90, 6.90, 2, 1), (63, 63, '2026-10-25 16:40:00', 89.30, 52.50, 6, 2);
+-- PRODUTO_CADASTRO (aba "Cadastro de Produtos" do histórico: valor = preço consumidor; lucro = consumidor - compra)
+INSERT INTO produto_cadastro (id, produto_id, nome, categoria, quantidade_inicial, valor, lucro, data) VALUES
+  (1, 1, 'Soquete Lâmpada H7', 'Soquetes', 50, 12.50, 6.00, '2026-08-01'),
+  (2, 2, 'Soquete Lâmpada H4', 'Soquetes', 9, 13.90, 6.90, '2026-08-01'),
+  (3, 3, 'Soquete Pingo T10 Universal', 'Soquetes', 60, 5.65, 4.45, '2026-08-01'),
+  (4, 4, 'Soquete Lâmpada H1', 'Soquetes', 22, 11.90, 5.90, '2026-08-01'),
+  (5, 5, 'Lâmpada H4 Super Branca 55W', 'Lâmpadas', 34, 19.90, 10.90, '2026-08-01'),
+  (6, 6, 'Lâmpada Pingo LED T10 Branca (par)', 'Lâmpadas', 18, 14.90, 7.40, '2026-08-01'),
+  (7, 7, 'Lâmpada LED H7 6000K', 'Lâmpadas', 5, 49.90, 21.90, '2026-08-01'),
+  (8, 8, 'Lâmpada Farol Xenon D2S', 'Lâmpadas', 12, 64.90, 29.90, '2026-08-01'),
+  (9, 9, 'Chicote Elétrico Farol H4', 'Chicotes', 36, 29.90, 15.90, '2026-08-01'),
+  (10, 10, 'Chicote Relé 4 Pinos 40A', 'Chicotes', 20, 24.90, 13.90, '2026-08-01'),
+  (11, 11, 'Chicote Buzina Universal', 'Chicotes', 3, 21.90, 12.40, '2026-08-01'),
+  (12, 12, 'Chicote Bateria 25mm', 'Chicotes', 8, 37.90, 19.90, '2026-08-01'),
+  (13, 13, 'Fusível Lâmina Kit 10un', 'Acessórios', 45, 9.90, 6.10, '2026-08-01'),
+  (14, 14, 'Fita Isolante Automotiva', 'Acessórios', 28, 5.90, 3.80, '2026-08-01'),
+  (15, 15, 'Relé Auxiliar 12V 40A', 'Acessórios', 14, 16.90, 8.70, '2026-08-01'),
+  (16, 16, 'Terminal Olhal Kit 50un', 'Acessórios', 2, 13.90, 8.40, '2026-08-01'),
+  (17, 17, 'Buzina Caracol 12V', 'Buzinas', 24, 27.90, 14.90, '2026-08-01'),
+  (18, 18, 'Buzina Eletrônica Dupla', 'Buzinas', 11, 39.90, 20.90, '2026-08-01'),
+  (19, 19, 'Buzina Moto 12V', 'Buzinas', 7, 15.90, 9.10, '2026-08-01'),
+  (20, 20, 'Buzina Ar Pneumática', 'Buzinas', 1, 89.90, 44.90, '2026-08-01');
 
--- ITEM_VENDA
-INSERT INTO item_venda (id, quantidade, preco_unitario, custo_unitario, fk_venda, fk_produto) VALUES
-  (1, 4, 5.65, 1.20, 1, 3), (2, 6, 16.90, 8.20, 2, 15), (3, 1, 27.90, 13.00, 3, 17), (4, 4, 14.90, 7.50, 3, 6), (5, 3, 12.50, 6.50, 3, 1), (6, 6, 64.90, 35.00, 4, 8), (7, 2, 5.65, 1.20, 5, 3), (8, 4, 24.90, 11.00, 6, 10), (9, 4, 11.90, 6.00, 6, 4), (10, 2, 29.90, 14.00, 7, 9),
-  (11, 2, 12.50, 6.50, 8, 1), (12, 1, 14.90, 7.50, 9, 6), (13, 1, 27.90, 13.00, 10, 17), (14, 1, 5.65, 1.20, 10, 3), (15, 6, 9.90, 3.80, 10, 13), (16, 2, 12.50, 6.50, 11, 1), (17, 1, 24.90, 11.00, 11, 10), (18, 2, 89.90, 45.00, 12, 20), (19, 6, 13.90, 7.00, 13, 2), (20, 3, 11.90, 6.00, 13, 4),
-  (21, 1, 12.50, 6.50, 14, 1), (22, 3, 14.90, 7.50, 14, 6), (23, 3, 13.90, 5.50, 15, 16), (24, 1, 24.90, 11.00, 15, 10), (25, 1, 5.65, 1.20, 15, 3), (26, 3, 19.90, 9.00, 15, 5), (27, 4, 5.90, 2.10, 16, 14), (28, 3, 39.90, 19.00, 17, 18), (29, 3, 27.90, 13.00, 18, 17), (30, 3, 5.65, 1.20, 18, 3),
-  (31, 2, 27.90, 13.00, 19, 17), (32, 2, 27.90, 13.00, 20, 17), (33, 2, 5.65, 1.20, 20, 3), (34, 1, 5.90, 2.10, 21, 14), (35, 1, 9.90, 3.80, 22, 13), (36, 1, 19.90, 9.00, 23, 5), (37, 4, 64.90, 35.00, 24, 8), (38, 6, 15.90, 6.80, 24, 19), (39, 3, 9.90, 3.80, 24, 13), (40, 2, 14.90, 7.50, 24, 6),
-  (41, 1, 14.90, 7.50, 25, 6), (42, 2, 12.50, 6.50, 26, 1), (43, 1, 14.90, 7.50, 26, 6), (44, 6, 9.90, 3.80, 27, 13), (45, 1, 14.90, 7.50, 27, 6), (46, 2, 5.65, 1.20, 28, 3), (47, 6, 21.90, 9.50, 28, 11), (48, 4, 12.50, 6.50, 29, 1), (49, 2, 29.90, 14.00, 29, 9), (50, 4, 5.65, 1.20, 30, 3),
-  (51, 3, 21.90, 9.50, 31, 11), (52, 6, 5.65, 1.20, 32, 3), (53, 6, 14.90, 7.50, 32, 6), (54, 4, 13.90, 7.00, 33, 2), (55, 1, 29.90, 14.00, 34, 9), (56, 1, 5.90, 2.10, 34, 14), (57, 6, 16.90, 8.20, 34, 15), (58, 2, 5.65, 1.20, 35, 3), (59, 6, 11.90, 6.00, 35, 4), (60, 6, 64.90, 35.00, 36, 8),
-  (61, 1, 5.65, 1.20, 36, 3), (62, 6, 14.90, 7.50, 36, 6), (63, 2, 21.90, 9.50, 37, 11), (64, 4, 12.50, 6.50, 38, 1), (65, 6, 5.65, 1.20, 39, 3), (66, 2, 14.90, 7.50, 39, 6), (67, 1, 29.90, 14.00, 40, 9), (68, 1, 15.90, 6.80, 40, 19), (69, 2, 9.90, 3.80, 40, 13), (70, 2, 5.65, 1.20, 41, 3),
-  (71, 4, 5.90, 2.10, 41, 14), (72, 1, 5.65, 1.20, 42, 3), (73, 2, 15.90, 6.80, 42, 19), (74, 1, 16.90, 8.20, 42, 15), (75, 4, 39.90, 19.00, 43, 18), (76, 4, 11.90, 6.00, 43, 4), (77, 4, 9.90, 3.80, 43, 13), (78, 2, 27.90, 13.00, 44, 17), (79, 3, 5.65, 1.20, 44, 3), (80, 2, 11.90, 6.00, 45, 4),
-  (81, 2, 29.90, 14.00, 46, 9), (82, 4, 5.65, 1.20, 46, 3), (83, 2, 14.90, 7.50, 46, 6), (84, 2, 5.90, 2.10, 47, 14), (85, 1, 14.90, 7.50, 48, 6), (86, 1, 27.90, 13.00, 49, 17), (87, 3, 24.90, 11.00, 49, 10), (88, 2, 29.90, 14.00, 49, 9), (89, 4, 14.90, 7.50, 50, 6), (90, 1, 39.90, 19.00, 51, 18),
-  (91, 4, 5.65, 1.20, 51, 3), (92, 1, 12.50, 6.50, 52, 1), (93, 4, 29.90, 14.00, 53, 9), (94, 3, 5.65, 1.20, 53, 3), (95, 1, 37.90, 18.00, 53, 12), (96, 1, 27.90, 13.00, 54, 17), (97, 6, 14.90, 7.50, 54, 6), (98, 4, 12.50, 6.50, 55, 1), (99, 6, 9.90, 3.80, 56, 13), (100, 4, 64.90, 35.00, 57, 8),
-  (101, 6, 29.90, 14.00, 58, 9), (102, 4, 19.90, 9.00, 58, 5), (103, 3, 49.90, 28.00, 58, 7), (104, 2, 11.90, 6.00, 59, 4), (105, 2, 16.90, 8.20, 59, 15), (106, 2, 24.90, 11.00, 60, 10), (107, 1, 14.90, 7.50, 60, 6), (108, 4, 49.90, 28.00, 60, 7), (109, 1, 19.90, 9.00, 61, 5), (110, 1, 16.90, 8.20, 61, 15),
-  (111, 1, 13.90, 7.00, 62, 2), (112, 1, 29.90, 14.00, 63, 9), (113, 6, 9.90, 3.80, 63, 13);
+-- VENDA (os totais não são colunas: o back soma os itens)
+INSERT INTO venda (id, numero_venda, status, data_criacao, data_finalizacao, fk_cliente, cliente_nome, fk_usuario) VALUES
+  (1, 1, 'FINALIZADA', '2026-08-22 11:14:08', '2026-08-22 11:14:08', NULL, NULL, 1),
+  (2, 2, 'FINALIZADA', '2026-08-23 09:43:47', '2026-08-23 09:43:47', NULL, NULL, 1),
+  (3, 3, 'FINALIZADA', '2026-08-24 08:01:05', '2026-08-24 08:01:05', 5, 'Marcos Pereira', 1),
+  (4, 4, 'FINALIZADA', '2026-08-24 09:37:27', '2026-08-24 09:37:27', NULL, NULL, 2),
+  (5, 5, 'FINALIZADA', '2026-08-25 11:32:38', '2026-08-25 11:32:38', 6, 'Moto Center Norte', 1),
+  (6, 6, 'FINALIZADA', '2026-08-27 11:45:41', '2026-08-27 11:45:41', 5, 'Marcos Pereira', 2),
+  (7, 7, 'FINALIZADA', '2026-08-27 16:26:14', '2026-08-27 16:26:14', NULL, NULL, 1),
+  (8, 8, 'FINALIZADA', '2026-08-28 17:17:51', '2026-08-28 17:17:51', 1, 'Eduardo Ribeiro', 1),
+  (9, 9, 'FINALIZADA', '2026-08-31 13:17:09', '2026-08-31 13:17:09', 2, 'Auto Peças Silva', 2),
+  (10, 10, 'FINALIZADA', '2026-09-01 13:06:05', '2026-09-01 13:06:05', 1, 'Eduardo Ribeiro', 2),
+  (11, 11, 'FINALIZADA', '2026-09-02 09:22:54', '2026-09-02 09:22:54', 3, 'Fernanda Alves', 1),
+  (12, 12, 'FINALIZADA', '2026-09-02 17:30:00', '2026-09-02 17:30:00', 2, 'Auto Peças Silva', 2),
+  (13, 13, 'FINALIZADA', '2026-09-03 10:15:00', '2026-09-03 10:15:00', 7, 'Juliana Costa', 2),
+  (14, 14, 'FINALIZADA', '2026-09-03 17:16:51', '2026-09-03 17:16:51', NULL, NULL, 3),
+  (15, 15, 'FINALIZADA', '2026-09-05 16:07:59', '2026-09-05 16:07:59', 8, 'Roberto Nunes', 1),
+  (16, 16, 'FINALIZADA', '2026-09-08 12:53:40', '2026-09-08 12:53:40', 1, 'Eduardo Ribeiro', 1),
+  (17, 17, 'FINALIZADA', '2026-09-08 17:56:55', '2026-09-08 17:56:55', 3, 'Fernanda Alves', 2),
+  (18, 18, 'FINALIZADA', '2026-09-09 17:12:45', '2026-09-09 17:12:45', 3, 'Fernanda Alves', 3),
+  (19, 19, 'FINALIZADA', '2026-09-12 12:05:54', '2026-09-12 12:05:54', 5, 'Marcos Pereira', 2),
+  (20, 20, 'FINALIZADA', '2026-09-15 12:29:40', '2026-09-15 12:29:40', 3, 'Fernanda Alves', 2),
+  (21, 21, 'FINALIZADA', '2026-09-16 10:23:22', '2026-09-16 10:23:22', 1, 'Eduardo Ribeiro', 1),
+  (22, 22, 'FINALIZADA', '2026-09-17 18:17:44', '2026-09-17 18:17:44', 1, 'Eduardo Ribeiro', 3),
+  (23, 23, 'FINALIZADA', '2026-09-19 11:10:29', '2026-09-19 11:10:29', 5, 'Marcos Pereira', 1),
+  (24, 24, 'FINALIZADA', '2026-09-19 18:10:34', '2026-09-19 18:10:34', 7, 'Juliana Costa', 3),
+  (25, 25, 'FINALIZADA', '2026-09-21 18:44:35', '2026-09-21 18:44:35', NULL, NULL, 1),
+  (26, 26, 'FINALIZADA', '2026-09-22 18:20:53', '2026-09-22 18:20:53', 8, 'Roberto Nunes', 1),
+  (27, 27, 'FINALIZADA', '2026-09-24 08:51:20', '2026-09-24 08:51:20', NULL, NULL, 3),
+  (28, 28, 'FINALIZADA', '2026-09-25 12:04:13', '2026-09-25 12:04:13', 1, 'Eduardo Ribeiro', 3),
+  (29, 29, 'FINALIZADA', '2026-09-26 13:13:41', '2026-09-26 13:13:41', 2, 'Auto Peças Silva', 3),
+  (30, 30, 'FINALIZADA', '2026-09-26 15:25:56', '2026-09-26 15:25:56', 8, 'Roberto Nunes', 1),
+  (31, 31, 'FINALIZADA', '2026-09-27 15:09:16', '2026-09-27 15:09:16', 2, 'Auto Peças Silva', 3),
+  (32, 32, 'FINALIZADA', '2026-09-28 11:47:35', '2026-09-28 11:47:35', 8, 'Roberto Nunes', 1),
+  (33, 33, 'FINALIZADA', '2026-09-29 12:47:37', '2026-09-29 12:47:37', NULL, NULL, 2),
+  (34, 34, 'FINALIZADA', '2026-09-29 14:57:37', '2026-09-29 14:57:37', 1, 'Eduardo Ribeiro', 2),
+  (35, 35, 'FINALIZADA', '2026-09-30 13:14:08', '2026-09-30 13:14:08', 2, 'Auto Peças Silva', 1),
+  (36, 36, 'FINALIZADA', '2026-10-01 08:55:07', '2026-10-01 08:55:07', 6, 'Moto Center Norte', 3),
+  (37, 37, 'FINALIZADA', '2026-10-01 15:05:48', '2026-10-01 15:05:48', 7, 'Juliana Costa', 1),
+  (38, 38, 'FINALIZADA', '2026-10-02 18:10:50', '2026-10-02 18:10:50', 5, 'Marcos Pereira', 2),
+  (39, 39, 'FINALIZADA', '2026-10-03 17:04:24', '2026-10-03 17:04:24', 3, 'Fernanda Alves', 2),
+  (40, 40, 'FINALIZADA', '2026-10-05 15:33:16', '2026-10-05 15:33:16', 5, 'Marcos Pereira', 3),
+  (41, 41, 'FINALIZADA', '2026-10-05 16:55:00', '2026-10-05 16:55:00', 2, 'Auto Peças Silva', 3),
+  (42, 42, 'FINALIZADA', '2026-10-07 12:49:41', '2026-10-07 12:49:41', 5, 'Marcos Pereira', 2),
+  (43, 43, 'FINALIZADA', '2026-10-07 13:07:18', '2026-10-07 13:07:18', 6, 'Moto Center Norte', 1),
+  (44, 44, 'FINALIZADA', '2026-10-08 10:29:00', '2026-10-08 10:29:00', 3, 'Fernanda Alves', 2),
+  (45, 45, 'FINALIZADA', '2026-10-09 16:48:11', '2026-10-09 16:48:11', 5, 'Marcos Pereira', 3),
+  (46, 46, 'FINALIZADA', '2026-10-10 09:55:40', '2026-10-10 09:55:40', 8, 'Roberto Nunes', 2),
+  (47, 47, 'FINALIZADA', '2026-10-10 12:53:40', '2026-10-10 12:53:40', NULL, NULL, 3),
+  (48, 48, 'FINALIZADA', '2026-10-11 17:12:09', '2026-10-11 17:12:09', 6, 'Moto Center Norte', 3),
+  (49, 49, 'FINALIZADA', '2026-10-12 10:34:49', '2026-10-12 10:34:49', 6, 'Moto Center Norte', 3),
+  (50, 50, 'FINALIZADA', '2026-10-13 08:38:20', '2026-10-13 08:38:20', 2, 'Auto Peças Silva', 3),
+  (51, 51, 'FINALIZADA', '2026-10-13 15:01:07', '2026-10-13 15:01:07', NULL, NULL, 3),
+  (52, 52, 'FINALIZADA', '2026-10-14 12:15:03', '2026-10-14 12:15:03', 4, 'Oficina do Zé', 1),
+  (53, 53, 'FINALIZADA', '2026-10-15 17:05:05', '2026-10-15 17:05:05', 3, 'Fernanda Alves', 2),
+  (54, 54, 'FINALIZADA', '2026-10-16 09:48:34', '2026-10-16 09:48:34', 6, 'Moto Center Norte', 2),
+  (55, 55, 'FINALIZADA', '2026-10-17 10:42:30', '2026-10-17 10:42:30', 1, 'Eduardo Ribeiro', 2),
+  (56, 56, 'FINALIZADA', '2026-10-18 10:16:33', '2026-10-18 10:16:33', 8, 'Roberto Nunes', 2),
+  (57, 57, 'FINALIZADA', '2026-10-19 14:13:59', '2026-10-19 14:13:59', 1, 'Eduardo Ribeiro', 2),
+  (58, 58, 'FINALIZADA', '2026-10-19 16:48:46', '2026-10-19 16:48:46', 8, 'Roberto Nunes', 3),
+  (59, 59, 'FINALIZADA', '2026-10-20 12:25:42', '2026-10-20 12:25:42', 6, 'Moto Center Norte', 3),
+  (60, 60, 'FINALIZADA', '2026-10-21 15:57:33', '2026-10-21 15:57:33', 4, 'Oficina do Zé', 1),
+  (61, 61, 'FINALIZADA', '2026-10-22 09:15:14', '2026-10-22 09:15:14', 4, 'Oficina do Zé', 1),
+  (62, 62, 'FINALIZADA', '2026-10-24 08:37:35', '2026-10-24 08:37:35', 2, 'Auto Peças Silva', 1),
+  (63, 63, 'FINALIZADA', '2026-10-25 16:40:00', '2026-10-25 16:40:00', 6, 'Moto Center Norte', 2);
 
--- CARRINHO / ITEM_CARRINHO (2 carrinhos abertos)
-INSERT INTO carrinho (id_carrinho, data_hora, data_modificacao, status, fk_cliente) VALUES
-  (1, '2026-10-25 14:10:00', '2026-10-25 14:25:00', 'ABERTO', 3),
-  (2, '2026-10-25 15:00:00', '2026-10-25 15:02:00', 'ABERTO', NULL);
+-- ITEM_VENDA (preço, custo, tipo de preço, código, nome e categoria da época; itens 6 e 60 com desconto)
+INSERT INTO item_venda (id, fk_venda, fk_produto, codigo, nome, categoria_id, categoria_nome, quantidade, tipo_preco, preco_unitario, custo_unitario, desconto) VALUES
+  (1, 1, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 4, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (2, 2, 15, 'AC-003', 'Relé Auxiliar 12V 40A', 4, 'Acessórios', 6, 'PESSOA_FISICA', 16.90, 8.20, 0.00),
+  (3, 3, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 1, 'PESSOA_FISICA', 27.90, 13.00, 0.00),
+  (4, 3, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 4, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (5, 3, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 3, 'PESSOA_FISICA', 12.50, 6.50, 0.00),
+  (6, 4, 8, 'LP-004', 'Lâmpada Farol Xenon D2S', 3, 'Lâmpadas', 6, 'PESSOA_FISICA', 64.90, 35.00, 10.00),
+  (7, 5, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 2, 'EMPRESA', 3.87, 1.20, 0.00),
+  (8, 6, 10, 'CH-002', 'Chicote Relé 4 Pinos 40A', 1, 'Chicotes', 4, 'PESSOA_FISICA', 24.90, 11.00, 0.00),
+  (9, 6, 4, 'SQ-004', 'Soquete Lâmpada H1', 2, 'Soquetes', 4, 'PESSOA_FISICA', 11.90, 6.00, 0.00),
+  (10, 7, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 2, 'PESSOA_FISICA', 29.90, 14.00, 0.00),
+  (11, 8, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 2, 'PESSOA_FISICA', 12.50, 6.50, 0.00),
+  (12, 9, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 1, 'EMPRESA', 11.94, 7.50, 0.00),
+  (13, 10, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 1, 'PESSOA_FISICA', 27.90, 13.00, 0.00),
+  (14, 10, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 1, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (15, 10, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 6, 'PESSOA_FISICA', 9.90, 3.80, 0.00),
+  (16, 11, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 2, 'PESSOA_FISICA', 12.50, 6.50, 0.00),
+  (17, 11, 10, 'CH-002', 'Chicote Relé 4 Pinos 40A', 1, 'Chicotes', 1, 'PESSOA_FISICA', 24.90, 11.00, 0.00),
+  (18, 12, 20, 'BZ-004', 'Buzina Ar Pneumática', 5, 'Buzinas', 2, 'EMPRESA', 71.94, 45.00, 0.00),
+  (19, 13, 2, 'SQ-002', 'Soquete Lâmpada H4', 2, 'Soquetes', 6, 'PESSOA_FISICA', 13.90, 7.00, 0.00),
+  (20, 13, 4, 'SQ-004', 'Soquete Lâmpada H1', 2, 'Soquetes', 3, 'PESSOA_FISICA', 11.90, 6.00, 0.00),
+  (21, 14, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 1, 'PESSOA_FISICA', 12.50, 6.50, 0.00),
+  (22, 14, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 3, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (23, 15, 16, 'AC-004', 'Terminal Olhal Kit 50un', 4, 'Acessórios', 3, 'PESSOA_FISICA', 13.90, 5.50, 0.00),
+  (24, 15, 10, 'CH-002', 'Chicote Relé 4 Pinos 40A', 1, 'Chicotes', 1, 'PESSOA_FISICA', 24.90, 11.00, 0.00),
+  (25, 15, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 1, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (26, 15, 5, 'LP-001', 'Lâmpada H4 Super Branca 55W', 3, 'Lâmpadas', 3, 'PESSOA_FISICA', 19.90, 9.00, 0.00),
+  (27, 16, 14, 'AC-002', 'Fita Isolante Automotiva', 4, 'Acessórios', 4, 'PESSOA_FISICA', 5.90, 2.10, 0.00),
+  (28, 17, 18, 'BZ-002', 'Buzina Eletrônica Dupla', 5, 'Buzinas', 3, 'PESSOA_FISICA', 39.90, 19.00, 0.00),
+  (29, 18, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 3, 'PESSOA_FISICA', 27.90, 13.00, 0.00),
+  (30, 18, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 3, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (31, 19, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 2, 'PESSOA_FISICA', 27.90, 13.00, 0.00),
+  (32, 20, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 2, 'PESSOA_FISICA', 27.90, 13.00, 0.00),
+  (33, 20, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 2, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (34, 21, 14, 'AC-002', 'Fita Isolante Automotiva', 4, 'Acessórios', 1, 'PESSOA_FISICA', 5.90, 2.10, 0.00),
+  (35, 22, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 1, 'PESSOA_FISICA', 9.90, 3.80, 0.00),
+  (36, 23, 5, 'LP-001', 'Lâmpada H4 Super Branca 55W', 3, 'Lâmpadas', 1, 'PESSOA_FISICA', 19.90, 9.00, 0.00),
+  (37, 24, 8, 'LP-004', 'Lâmpada Farol Xenon D2S', 3, 'Lâmpadas', 4, 'PESSOA_FISICA', 64.90, 35.00, 0.00),
+  (38, 24, 19, 'BZ-003', 'Buzina Moto 12V', 5, 'Buzinas', 6, 'PESSOA_FISICA', 15.90, 6.80, 0.00),
+  (39, 24, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 3, 'PESSOA_FISICA', 9.90, 3.80, 0.00),
+  (40, 24, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 2, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (41, 25, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 1, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (42, 26, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 2, 'PESSOA_FISICA', 12.50, 6.50, 0.00),
+  (43, 26, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 1, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (44, 27, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 6, 'PESSOA_FISICA', 9.90, 3.80, 0.00),
+  (45, 27, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 1, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (46, 28, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 2, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (47, 28, 11, 'CH-003', 'Chicote Buzina Universal', 1, 'Chicotes', 6, 'PESSOA_FISICA', 21.90, 9.50, 0.00),
+  (48, 29, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 4, 'EMPRESA', 10.10, 6.50, 0.00),
+  (49, 29, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 2, 'EMPRESA', 23.54, 14.00, 0.00),
+  (50, 30, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 4, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (51, 31, 11, 'CH-003', 'Chicote Buzina Universal', 1, 'Chicotes', 3, 'EMPRESA', 16.94, 9.50, 0.00),
+  (52, 32, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 6, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (53, 32, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 6, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (54, 33, 2, 'SQ-002', 'Soquete Lâmpada H4', 2, 'Soquetes', 4, 'PESSOA_FISICA', 13.90, 7.00, 0.00),
+  (55, 34, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 1, 'PESSOA_FISICA', 29.90, 14.00, 0.00),
+  (56, 34, 14, 'AC-002', 'Fita Isolante Automotiva', 4, 'Acessórios', 1, 'PESSOA_FISICA', 5.90, 2.10, 0.00),
+  (57, 34, 15, 'AC-003', 'Relé Auxiliar 12V 40A', 4, 'Acessórios', 6, 'PESSOA_FISICA', 16.90, 8.20, 0.00),
+  (58, 35, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 2, 'EMPRESA', 3.87, 1.20, 0.00),
+  (59, 35, 4, 'SQ-004', 'Soquete Lâmpada H1', 2, 'Soquetes', 6, 'EMPRESA', 9.54, 6.00, 0.00),
+  (60, 36, 8, 'LP-004', 'Lâmpada Farol Xenon D2S', 3, 'Lâmpadas', 6, 'EMPRESA', 52.94, 35.00, 5.00),
+  (61, 36, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 1, 'EMPRESA', 3.87, 1.20, 0.00),
+  (62, 36, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 6, 'EMPRESA', 11.94, 7.50, 0.00),
+  (63, 37, 11, 'CH-003', 'Chicote Buzina Universal', 1, 'Chicotes', 2, 'PESSOA_FISICA', 21.90, 9.50, 0.00),
+  (64, 38, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 4, 'PESSOA_FISICA', 12.50, 6.50, 0.00),
+  (65, 39, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 6, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (66, 39, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 2, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (67, 40, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 1, 'PESSOA_FISICA', 29.90, 14.00, 0.00),
+  (68, 40, 19, 'BZ-003', 'Buzina Moto 12V', 5, 'Buzinas', 1, 'PESSOA_FISICA', 15.90, 6.80, 0.00),
+  (69, 40, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 2, 'PESSOA_FISICA', 9.90, 3.80, 0.00),
+  (70, 41, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 2, 'EMPRESA', 3.87, 1.20, 0.00),
+  (71, 41, 14, 'AC-002', 'Fita Isolante Automotiva', 4, 'Acessórios', 4, 'EMPRESA', 4.38, 2.10, 0.00),
+  (72, 42, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 1, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (73, 42, 19, 'BZ-003', 'Buzina Moto 12V', 5, 'Buzinas', 2, 'PESSOA_FISICA', 15.90, 6.80, 0.00),
+  (74, 42, 15, 'AC-003', 'Relé Auxiliar 12V 40A', 4, 'Acessórios', 1, 'PESSOA_FISICA', 16.90, 8.20, 0.00),
+  (75, 43, 18, 'BZ-002', 'Buzina Eletrônica Dupla', 5, 'Buzinas', 4, 'EMPRESA', 31.54, 19.00, 0.00),
+  (76, 43, 4, 'SQ-004', 'Soquete Lâmpada H1', 2, 'Soquetes', 4, 'EMPRESA', 9.54, 6.00, 0.00),
+  (77, 43, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 4, 'EMPRESA', 7.46, 3.80, 0.00),
+  (78, 44, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 2, 'PESSOA_FISICA', 27.90, 13.00, 0.00),
+  (79, 44, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 3, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (80, 45, 4, 'SQ-004', 'Soquete Lâmpada H1', 2, 'Soquetes', 2, 'PESSOA_FISICA', 11.90, 6.00, 0.00),
+  (81, 46, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 2, 'PESSOA_FISICA', 29.90, 14.00, 0.00),
+  (82, 46, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 4, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (83, 46, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 2, 'PESSOA_FISICA', 14.90, 7.50, 0.00),
+  (84, 47, 14, 'AC-002', 'Fita Isolante Automotiva', 4, 'Acessórios', 2, 'PESSOA_FISICA', 5.90, 2.10, 0.00),
+  (85, 48, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 1, 'EMPRESA', 11.94, 7.50, 0.00),
+  (86, 49, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 1, 'EMPRESA', 21.94, 13.00, 0.00),
+  (87, 49, 10, 'CH-002', 'Chicote Relé 4 Pinos 40A', 1, 'Chicotes', 3, 'EMPRESA', 19.34, 11.00, 0.00),
+  (88, 49, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 2, 'EMPRESA', 23.54, 14.00, 0.00),
+  (89, 50, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 4, 'EMPRESA', 11.94, 7.50, 0.00),
+  (90, 51, 18, 'BZ-002', 'Buzina Eletrônica Dupla', 5, 'Buzinas', 1, 'PESSOA_FISICA', 39.90, 19.00, 0.00),
+  (91, 51, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 4, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (92, 52, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 1, 'EMPRESA', 10.10, 6.50, 0.00),
+  (93, 53, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 4, 'PESSOA_FISICA', 29.90, 14.00, 0.00),
+  (94, 53, 3, 'SQ-003', 'Soquete Pingo T10 Universal', 2, 'Soquetes', 3, 'PESSOA_FISICA', 5.65, 1.20, 0.00),
+  (95, 53, 12, 'CH-004', 'Chicote Bateria 25mm', 1, 'Chicotes', 1, 'PESSOA_FISICA', 37.90, 18.00, 0.00),
+  (96, 54, 17, 'BZ-001', 'Buzina Caracol 12V', 5, 'Buzinas', 1, 'EMPRESA', 21.94, 13.00, 0.00),
+  (97, 54, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 6, 'EMPRESA', 11.94, 7.50, 0.00),
+  (98, 55, 1, 'SQ-001', 'Soquete Lâmpada H7', 2, 'Soquetes', 4, 'PESSOA_FISICA', 12.50, 6.50, 0.00),
+  (99, 56, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 6, 'PESSOA_FISICA', 9.90, 3.80, 0.00),
+  (100, 57, 8, 'LP-004', 'Lâmpada Farol Xenon D2S', 3, 'Lâmpadas', 4, 'PESSOA_FISICA', 64.90, 35.00, 0.00),
+  (101, 58, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 6, 'PESSOA_FISICA', 29.90, 14.00, 0.00),
+  (102, 58, 5, 'LP-001', 'Lâmpada H4 Super Branca 55W', 3, 'Lâmpadas', 4, 'PESSOA_FISICA', 19.90, 9.00, 0.00),
+  (103, 58, 7, 'LP-003', 'Lâmpada LED H7 6000K', 3, 'Lâmpadas', 3, 'PESSOA_FISICA', 49.90, 28.00, 0.00),
+  (104, 59, 4, 'SQ-004', 'Soquete Lâmpada H1', 2, 'Soquetes', 2, 'EMPRESA', 9.54, 6.00, 0.00),
+  (105, 59, 15, 'AC-003', 'Relé Auxiliar 12V 40A', 4, 'Acessórios', 2, 'EMPRESA', 13.42, 8.20, 0.00),
+  (106, 60, 10, 'CH-002', 'Chicote Relé 4 Pinos 40A', 1, 'Chicotes', 2, 'EMPRESA', 19.34, 11.00, 0.00),
+  (107, 60, 6, 'LP-002', 'Lâmpada Pingo LED T10 Branca (par)', 3, 'Lâmpadas', 1, 'EMPRESA', 11.94, 7.50, 0.00),
+  (108, 60, 7, 'LP-003', 'Lâmpada LED H7 6000K', 3, 'Lâmpadas', 4, 'EMPRESA', 41.14, 28.00, 0.00),
+  (109, 61, 5, 'LP-001', 'Lâmpada H4 Super Branca 55W', 3, 'Lâmpadas', 1, 'EMPRESA', 15.54, 9.00, 0.00),
+  (110, 61, 15, 'AC-003', 'Relé Auxiliar 12V 40A', 4, 'Acessórios', 1, 'EMPRESA', 13.42, 8.20, 0.00),
+  (111, 62, 2, 'SQ-002', 'Soquete Lâmpada H4', 2, 'Soquetes', 1, 'EMPRESA', 11.14, 7.00, 0.00),
+  (112, 63, 9, 'CH-001', 'Chicote Elétrico Farol H4', 1, 'Chicotes', 1, 'EMPRESA', 23.54, 14.00, 0.00),
+  (113, 63, 13, 'AC-001', 'Fusível Lâmina Kit 10un', 4, 'Acessórios', 6, 'EMPRESA', 7.46, 3.80, 0.00);
 
-INSERT INTO item_carrinho (id, data_hora, quantidade, fk_carrinho, fk_produto) VALUES
-  (1, '2026-10-25 14:12:00', 2, 1, 3),
-  (2, '2026-10-25 14:25:00', 1, 1, 5),
-  (3, '2026-10-25 15:02:00', 4, 2, 13);
+-- SEQUENCIA_VENDA (último número usado; a próxima venda finalizada recebe 64)
+INSERT INTO sequencia_venda (id, ultimo_numero) VALUES (1, 63)
+  ON DUPLICATE KEY UPDATE ultimo_numero = GREATEST(ultimo_numero, 63);
 
--- MOVIMENTACAO_ESTOQUE
-INSERT INTO movimentacao_estoque (id, tipo_movimentacao, quantidade, justificativa, data_hora, fk_produto, fk_usuario) VALUES
-  (1, 'ENTRADA', 50, 'Reposição de fornecedor', '2026-08-21 09:00:00', 3, 1),
-  (2, 'ENTRADA', 30, 'Reposição de fornecedor', '2026-08-25 10:30:00', 1, 2),
-  (3, 'ENTRADA', 40, 'Compra mensal', '2026-09-01 08:45:00', 13, 1),
-  (4, 'SAIDA', 2, 'Peça com defeito de fábrica', '2026-09-05 11:20:00', 7, 2),
-  (5, 'ENTRADA', 20, 'Reposição de fornecedor', '2026-09-10 09:15:00', 17, 3),
-  (6, 'SAIDA', 1, 'Avaria no armazenamento', '2026-09-14 16:00:00', 8, 1),
-  (7, 'ENTRADA', 25, 'Compra mensal', '2026-09-20 10:00:00', 9, 2),
-  (8, 'SAIDA', 3, 'Perda por umidade', '2026-09-28 13:40:00', 16, 3),
-  (9, 'ENTRADA', 15, 'Reposição de fornecedor', '2026-10-02 09:30:00', 6, 1),
-  (10, 'SAIDA', 1, 'Uso interno na oficina', '2026-10-08 15:10:00', 11, 2),
-  (11, 'ENTRADA', 30, 'Compra mensal', '2026-10-12 08:50:00', 5, 1),
-  (12, 'SAIDA', 2, 'Peça com defeito de fábrica', '2026-10-18 14:25:00', 20, 3),
-  (13, 'ENTRADA', 10, 'Reposição de fornecedor', '2026-10-22 10:05:00', 18, 2);
+-- MOVIMENTACAO_ESTOQUE (entradas e saídas com o estoque antes e depois)
+INSERT INTO movimentacao_estoque (id, tipo, quantidade, quantidade_antes, quantidade_depois, justificativa, nome_produto, categoria_nome, data_hora, fk_produto, fk_usuario) VALUES
+  (1, 'ENTRADA', 50, 10, 60, NULL, 'Soquete Pingo T10 Universal', 'Soquetes', '2026-08-21 09:00:00', 3, 1),
+  (2, 'ENTRADA', 30, 20, 50, NULL, 'Soquete Lâmpada H7', 'Soquetes', '2026-08-25 10:30:00', 1, 2),
+  (3, 'ENTRADA', 40, 5, 45, NULL, 'Fusível Lâmina Kit 10un', 'Acessórios', '2026-09-01 08:45:00', 13, 1),
+  (4, 'SAIDA', 2, 7, 5, 'Peça com defeito de fábrica', 'Lâmpada LED H7 6000K', 'Lâmpadas', '2026-09-05 11:20:00', 7, 2),
+  (5, 'ENTRADA', 20, 4, 24, NULL, 'Buzina Caracol 12V', 'Buzinas', '2026-09-10 09:15:00', 17, 3),
+  (6, 'SAIDA', 1, 13, 12, 'Avaria no armazenamento', 'Lâmpada Farol Xenon D2S', 'Lâmpadas', '2026-09-14 16:00:00', 8, 1),
+  (7, 'ENTRADA', 25, 11, 36, NULL, 'Chicote Elétrico Farol H4', 'Chicotes', '2026-09-20 10:00:00', 9, 2),
+  (8, 'SAIDA', 3, 5, 2, 'Perda por umidade', 'Terminal Olhal Kit 50un', 'Acessórios', '2026-09-28 13:40:00', 16, 3),
+  (9, 'ENTRADA', 15, 3, 18, NULL, 'Lâmpada Pingo LED T10 Branca (par)', 'Lâmpadas', '2026-10-02 09:30:00', 6, 1),
+  (10, 'SAIDA', 1, 4, 3, 'Uso interno na oficina', 'Chicote Buzina Universal', 'Chicotes', '2026-10-08 15:10:00', 11, 2),
+  (11, 'ENTRADA', 30, 4, 34, NULL, 'Lâmpada H4 Super Branca 55W', 'Lâmpadas', '2026-10-12 08:50:00', 5, 1),
+  (12, 'SAIDA', 2, 3, 1, 'Peça com defeito de fábrica', 'Buzina Ar Pneumática', 'Buzinas', '2026-10-18 14:25:00', 20, 3),
+  (13, 'ENTRADA', 10, 1, 11, NULL, 'Buzina Eletrônica Dupla', 'Buzinas', '2026-10-22 10:05:00', 18, 2);

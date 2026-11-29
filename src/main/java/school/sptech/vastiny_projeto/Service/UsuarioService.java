@@ -2,7 +2,10 @@ package school.sptech.vastiny_projeto.Service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import school.sptech.vastiny_projeto.DTO.Usuario.AtualizarContaRequestDto;
+import school.sptech.vastiny_projeto.Repository.MovimentacaoEstoqueRepository;
+import school.sptech.vastiny_projeto.Repository.VendaRepository;
 import school.sptech.vastiny_projeto.Exception.ConflitoException;
 import school.sptech.vastiny_projeto.Exception.NaoEncontradoException;
 import school.sptech.vastiny_projeto.Exception.ValidacaoException;
@@ -18,10 +21,15 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final VendaRepository vendaRepository;
+    private final MovimentacaoEstoqueRepository movimentacaoRepository;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+                          VendaRepository vendaRepository, MovimentacaoEstoqueRepository movimentacaoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.vendaRepository = vendaRepository;
+        this.movimentacaoRepository = movimentacaoRepository;
     }
 
     //Get
@@ -72,7 +80,7 @@ public class UsuarioService {
 
         if (dados.getNovaSenha() != null && !dados.getNovaSenha().isBlank()) {
             if (dados.getSenhaAtual() == null || !this.passwordEncoder.matches(dados.getSenhaAtual(), usuario.getSenha())) {
-                throw new ValidacaoException("senhaAtual", "A senha atual não confere.");
+                throw new ValidacaoException("A senha atual não confere.", "senhaAtual");
             }
             usuario.setSenha(passwordEncoder.encode(dados.getNovaSenha()));
         }
@@ -82,14 +90,17 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    //delete
+    //delete: remove só a conta; vendas e movimentações dela ficam, sem o vínculo com o usuário
+    @Transactional
     public void excluir(Integer id, String senhaAtual){
         Usuario usuario = this.buscarPorId(id);
 
         if (!this.passwordEncoder.matches(senhaAtual, usuario.getSenha())) {
-            throw new ValidacaoException("senhaAtual", "A senha atual não confere");
+            throw new ValidacaoException("A senha atual não confere.", "senhaAtual");
         }
 
+        this.vendaRepository.desvincularUsuario(id);
+        this.movimentacaoRepository.desvincularUsuario(id);
         usuarioRepository.delete(usuario);
     }
 

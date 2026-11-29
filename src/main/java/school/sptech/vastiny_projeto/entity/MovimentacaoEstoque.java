@@ -1,8 +1,14 @@
 package school.sptech.vastiny_projeto.entity;
 
 import jakarta.persistence.*;
+import school.sptech.vastiny_projeto.Enums.TipoMovimentacao;
+
 import java.time.LocalDateTime;
 
+/**
+ * Entrada ou saída de estoque. Guarda o nome e a categoria do produto da época e o estoque antes e
+ * depois, para o histórico não mudar quando o produto for editado.
+ */
 @Entity
 public class MovimentacaoEstoque {
 
@@ -10,11 +16,21 @@ public class MovimentacaoEstoque {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    private String tipoMovimentacao;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipoMovimentacao tipo;
 
     private Integer quantidade;
 
+    private Integer quantidadeAntes;
+
+    private Integer quantidadeDepois;
+
     private String justificativa;
+
+    private String nomeProduto;
+
+    private String categoriaNome;
 
     private LocalDateTime dataHora;
 
@@ -22,76 +38,44 @@ public class MovimentacaoEstoque {
     @JoinColumn(name = "fkProduto", nullable = false)
     private Produto produto;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "fkUsuario", nullable = false)
+    /** Opcional: excluir a conta não apaga o histórico, só tira o vínculo. */
+    @ManyToOne
+    @JoinColumn(name = "fkUsuario")
     private Usuario usuario;
 
     public MovimentacaoEstoque() {
     }
 
-    public MovimentacaoEstoque(Integer id, String tipoMovimentacao, Integer quantidade, String justificativa, LocalDateTime dataHora, Produto produto, Usuario usuario) {
-        this.id = id;
-        this.tipoMovimentacao = tipoMovimentacao;
-        this.quantidade = quantidade;
-        this.justificativa = justificativa;
-        this.dataHora = dataHora;
-        this.produto = produto;
-        this.usuario = usuario;
-    }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    public Integer getId() {
-        return id;
-    }
+    public TipoMovimentacao getTipo() { return tipo; }
+    public void setTipo(TipoMovimentacao tipo) { this.tipo = tipo; }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+    public Integer getQuantidade() { return quantidade; }
+    public void setQuantidade(Integer quantidade) { this.quantidade = quantidade; }
 
-    public String getTipoMovimentacao() {
-        return tipoMovimentacao;
-    }
+    public Integer getQuantidadeAntes() { return quantidadeAntes; }
+    public void setQuantidadeAntes(Integer quantidadeAntes) { this.quantidadeAntes = quantidadeAntes; }
 
-    public void setTipoMovimentacao(String tipoMovimentacao) {
-        this.tipoMovimentacao = tipoMovimentacao;
-    }
+    public Integer getQuantidadeDepois() { return quantidadeDepois; }
+    public void setQuantidadeDepois(Integer quantidadeDepois) { this.quantidadeDepois = quantidadeDepois; }
 
-    public Integer getQuantidade() {
-        return quantidade;
-    }
+    public String getJustificativa() { return justificativa; }
+    public void setJustificativa(String justificativa) { this.justificativa = justificativa; }
 
-    public void setQuantidade(Integer quantidade) {
-        this.quantidade = quantidade;
-    }
+    public String getNomeProduto() { return nomeProduto; }
+    public void setNomeProduto(String nomeProduto) { this.nomeProduto = nomeProduto; }
 
-    public String getJustificativa() {
-        return justificativa;
-    }
+    public String getCategoriaNome() { return categoriaNome; }
+    public void setCategoriaNome(String categoriaNome) { this.categoriaNome = categoriaNome; }
 
-    public void setJustificativa(String justificativa) {
-        this.justificativa = justificativa;
-    }
+    public LocalDateTime getDataHora() { return dataHora; }
+    public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
 
-    public LocalDateTime getDataHora() {
-        return dataHora;
-    }
+    public Produto getProduto() { return produto; }
+    public void setProduto(Produto produto) { this.produto = produto; }
 
-    public void setDataHora(LocalDateTime dataHora) {
-        this.dataHora = dataHora;
-    }
-
-    public Produto getProduto() {
-        return produto;
-    }
-
-    public void setProduto(Produto produto) {
-        this.produto = produto;
-    }
-
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
-    }
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
 }

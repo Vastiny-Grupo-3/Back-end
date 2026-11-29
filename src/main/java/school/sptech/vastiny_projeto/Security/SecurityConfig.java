@@ -45,7 +45,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/usuarios").permitAll()
+                        // Fotos dos produtos: a tag <img> não manda o token; o nome aleatório impede adivinhar
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+                        // Cadastro de conta só por quem já está logado (tela de Configurações)
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(erro -> erro.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
