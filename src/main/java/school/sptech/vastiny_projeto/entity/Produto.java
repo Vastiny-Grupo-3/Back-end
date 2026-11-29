@@ -36,6 +36,11 @@ public class Produto {
     private BigDecimal precoConsumidor;
     private Boolean ativo = true;
 
+    private Integer faixaBom = null;
+    private Integer faixaMedio = null;
+    private Integer faixaRuim = null;
+    private Integer faixaCritico = null;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime dataCadastro;
@@ -43,7 +48,7 @@ public class Produto {
     public Produto() {
     }
 
-    public Produto(Integer id, String descricao, String foto, Integer qtdEstoque, String codigo1, String codigo2, String codigo3, String codigo4, Categoria categoria, BigDecimal valorCompra, BigDecimal precoEmpresa, BigDecimal precoConsumidor) {
+    public Produto(Integer id, String descricao, String foto, Integer qtdEstoque, String codigo1, String codigo2, String codigo3, String codigo4, Categoria categoria, BigDecimal valorCompra, BigDecimal precoEmpresa, BigDecimal precoConsumidor, Boolean ativo, Integer faixaBom, Integer faixaMedio, Integer faixaRuim, Integer faixaCritico, LocalDateTime dataCadastro) {
         this.id = id;
         this.descricao = descricao;
         this.foto = foto;
@@ -56,6 +61,12 @@ public class Produto {
         this.valorCompra = valorCompra;
         this.precoEmpresa = precoEmpresa;
         this.precoConsumidor = precoConsumidor;
+        this.ativo = ativo;
+        this.faixaBom = faixaBom;
+        this.faixaMedio = faixaMedio;
+        this.faixaRuim = faixaRuim;
+        this.faixaCritico = faixaCritico;
+        this.dataCadastro = dataCadastro;
     }
 
     public Integer getId() {
@@ -160,6 +171,38 @@ public class Produto {
 
     public void setAtivo(Boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public Integer getFaixaBom() {
+        return faixaBom;
+    }
+
+    public void setFaixaBom(Integer faixaBom) {
+        this.faixaBom = faixaBom;
+    }
+
+    public Integer getFaixaMedio() {
+        return faixaMedio;
+    }
+
+    public void setFaixaMedio(Integer faixaMedio) {
+        this.faixaMedio = faixaMedio;
+    }
+
+    public Integer getFaixaRuim() {
+        return faixaRuim;
+    }
+
+    public void setFaixaRuim(Integer faixaRuim) {
+        this.faixaRuim = faixaRuim;
+    }
+
+    public Integer getFaixaCritico() {
+        return faixaCritico;
+    }
+
+    public void setFaixaCritico(Integer faixaCritico) {
+        this.faixaCritico = faixaCritico;
     }
 
     public LocalDateTime getDataCadastro() {
