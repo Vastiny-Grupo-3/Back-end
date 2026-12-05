@@ -81,6 +81,7 @@ public class ProdutoService {
                 salvo.getQtdEstoque(),
                 salvo.getPrecoConsumidor(),
                 salvo.getPrecoConsumidor().subtract(salvo.getValorCompra()).setScale(2, RoundingMode.HALF_UP),
+                salvo.getPrecoEmpresa().subtract(salvo.getValorCompra()).setScale(2, RoundingMode.HALF_UP),
                 LocalDate.now()
         );
         this.produtoCadastroRepository.save(cadastro);

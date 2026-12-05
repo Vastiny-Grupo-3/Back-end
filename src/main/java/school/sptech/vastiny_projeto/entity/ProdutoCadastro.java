@@ -20,13 +20,16 @@ public class ProdutoCadastro {
     private String categoria;
     private Integer quantidadeInicial;
     private BigDecimal valor;
+    /** Lucro por unidade no preço de pessoa física (preço do consumidor − valor de compra). */
     private BigDecimal lucro;
+    /** Lucro por unidade no preço de empresa (preço de empresa − valor de compra). */
+    private BigDecimal lucroEmpresa;
     private LocalDate data;
 
     public ProdutoCadastro() {
     }
 
-    public ProdutoCadastro(Integer id, Integer produtoId, String nome, String categoria, Integer quantidadeInicial, BigDecimal valor, BigDecimal lucro, LocalDate data) {
+    public ProdutoCadastro(Integer id, Integer produtoId, String nome, String categoria, Integer quantidadeInicial, BigDecimal valor, BigDecimal lucro, BigDecimal lucroEmpresa, LocalDate data) {
         this.id = id;
         this.produtoId = produtoId;
         this.nome = nome;
@@ -34,6 +37,7 @@ public class ProdutoCadastro {
         this.quantidadeInicial = quantidadeInicial;
         this.valor = valor;
         this.lucro = lucro;
+        this.lucroEmpresa = lucroEmpresa;
         this.data = data;
     }
 
@@ -91,6 +95,14 @@ public class ProdutoCadastro {
 
     public void setLucro(BigDecimal lucro) {
         this.lucro = lucro;
+    }
+
+    public BigDecimal getLucroEmpresa() {
+        return lucroEmpresa;
+    }
+
+    public void setLucroEmpresa(BigDecimal lucroEmpresa) {
+        this.lucroEmpresa = lucroEmpresa;
     }
 
     public LocalDate getData() {

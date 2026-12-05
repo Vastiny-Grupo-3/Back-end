@@ -49,7 +49,7 @@ public class VendaController {
         return ResponseEntity.status(201).body(VendaMapper.toResponse(venda));
     }
 
-    @Operation(summary = "Trocar o cliente do carrinho", description = "`{ clienteId }` ou `{ clienteId: null }`. Não muda o preço dos itens já adicionados.")
+    @Operation(summary = "Trocar o cliente do carrinho", description = "`{ clienteId }` ou `{ clienteId: null }`. Os itens já no carrinho passam a usar o preço desse cliente; sem cliente, o preço do consumidor. O desconto informado é mantido; se passar do novo valor da linha, a cobrança usa o valor da linha até o preço permitir o desconto de novo.")
     @PutMapping("/{id}")
     public ResponseEntity<VendaResponseDto> trocarCliente(@PathVariable Integer id, @RequestBody VendaRequestDto request) {
         return ResponseEntity.ok(VendaMapper.toResponse(this.vendaService.trocarCliente(id, request.getClienteId())));

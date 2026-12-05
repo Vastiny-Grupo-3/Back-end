@@ -79,28 +79,28 @@ INSERT INTO produto (id, descricao, foto, qtd_estoque, codigo1, codigo2, codigo3
   (19, 'Buzina Moto 12V', NULL, 7, 'BZ-003', NULL, NULL, NULL, 5, 6.80, 12.26, 15.90, 1, NULL, NULL, NULL, NULL, '2026-08-01 10:00:00'),
   (20, 'Buzina Ar Pneumática', NULL, 1, 'BZ-004', NULL, NULL, NULL, 5, 45.00, 71.94, 89.90, 1, 3, 2, 1, 0, '2026-08-01 10:00:00');
 
--- PRODUTO_CADASTRO (aba "Cadastro de Produtos" do histórico: valor = preço consumidor; lucro = consumidor - compra)
-INSERT INTO produto_cadastro (id, produto_id, nome, categoria, quantidade_inicial, valor, lucro, data) VALUES
-  (1, 1, 'Soquete Lâmpada H7', 'Soquetes', 50, 12.50, 6.00, '2026-08-01'),
-  (2, 2, 'Soquete Lâmpada H4', 'Soquetes', 9, 13.90, 6.90, '2026-08-01'),
-  (3, 3, 'Soquete Pingo T10 Universal', 'Soquetes', 60, 5.65, 4.45, '2026-08-01'),
-  (4, 4, 'Soquete Lâmpada H1', 'Soquetes', 22, 11.90, 5.90, '2026-08-01'),
-  (5, 5, 'Lâmpada H4 Super Branca 55W', 'Lâmpadas', 34, 19.90, 10.90, '2026-08-01'),
-  (6, 6, 'Lâmpada Pingo LED T10 Branca (par)', 'Lâmpadas', 18, 14.90, 7.40, '2026-08-01'),
-  (7, 7, 'Lâmpada LED H7 6000K', 'Lâmpadas', 5, 49.90, 21.90, '2026-08-01'),
-  (8, 8, 'Lâmpada Farol Xenon D2S', 'Lâmpadas', 12, 64.90, 29.90, '2026-08-01'),
-  (9, 9, 'Chicote Elétrico Farol H4', 'Chicotes', 36, 29.90, 15.90, '2026-08-01'),
-  (10, 10, 'Chicote Relé 4 Pinos 40A', 'Chicotes', 20, 24.90, 13.90, '2026-08-01'),
-  (11, 11, 'Chicote Buzina Universal', 'Chicotes', 3, 21.90, 12.40, '2026-08-01'),
-  (12, 12, 'Chicote Bateria 25mm', 'Chicotes', 8, 37.90, 19.90, '2026-08-01'),
-  (13, 13, 'Fusível Lâmina Kit 10un', 'Acessórios', 45, 9.90, 6.10, '2026-08-01'),
-  (14, 14, 'Fita Isolante Automotiva', 'Acessórios', 28, 5.90, 3.80, '2026-08-01'),
-  (15, 15, 'Relé Auxiliar 12V 40A', 'Acessórios', 14, 16.90, 8.70, '2026-08-01'),
-  (16, 16, 'Terminal Olhal Kit 50un', 'Acessórios', 2, 13.90, 8.40, '2026-08-01'),
-  (17, 17, 'Buzina Caracol 12V', 'Buzinas', 24, 27.90, 14.90, '2026-08-01'),
-  (18, 18, 'Buzina Eletrônica Dupla', 'Buzinas', 11, 39.90, 20.90, '2026-08-01'),
-  (19, 19, 'Buzina Moto 12V', 'Buzinas', 7, 15.90, 9.10, '2026-08-01'),
-  (20, 20, 'Buzina Ar Pneumática', 'Buzinas', 1, 89.90, 44.90, '2026-08-01');
+-- PRODUTO_CADASTRO (aba "Cadastro de Produtos": valor = preço consumidor; lucro = consumidor - compra; lucro_empresa = empresa - compra)
+INSERT INTO produto_cadastro (id, produto_id, nome, categoria, quantidade_inicial, valor, lucro, lucro_empresa, data) VALUES
+  (1, 1, 'Soquete Lâmpada H7', 'Soquetes', 50, 12.50, 6.00, 3.60, '2026-08-01'),
+  (2, 2, 'Soquete Lâmpada H4', 'Soquetes', 9, 13.90, 6.90, 4.14, '2026-08-01'),
+  (3, 3, 'Soquete Pingo T10 Universal', 'Soquetes', 60, 5.65, 4.45, 2.67, '2026-08-01'),
+  (4, 4, 'Soquete Lâmpada H1', 'Soquetes', 22, 11.90, 5.90, 3.54, '2026-08-01'),
+  (5, 5, 'Lâmpada H4 Super Branca 55W', 'Lâmpadas', 34, 19.90, 10.90, 6.54, '2026-08-01'),
+  (6, 6, 'Lâmpada Pingo LED T10 Branca (par)', 'Lâmpadas', 18, 14.90, 7.40, 4.44, '2026-08-01'),
+  (7, 7, 'Lâmpada LED H7 6000K', 'Lâmpadas', 5, 49.90, 21.90, 13.14, '2026-08-01'),
+  (8, 8, 'Lâmpada Farol Xenon D2S', 'Lâmpadas', 12, 64.90, 29.90, 17.94, '2026-08-01'),
+  (9, 9, 'Chicote Elétrico Farol H4', 'Chicotes', 36, 29.90, 15.90, 9.54, '2026-08-01'),
+  (10, 10, 'Chicote Relé 4 Pinos 40A', 'Chicotes', 20, 24.90, 13.90, 8.34, '2026-08-01'),
+  (11, 11, 'Chicote Buzina Universal', 'Chicotes', 3, 21.90, 12.40, 7.44, '2026-08-01'),
+  (12, 12, 'Chicote Bateria 25mm', 'Chicotes', 8, 37.90, 19.90, 11.94, '2026-08-01'),
+  (13, 13, 'Fusível Lâmina Kit 10un', 'Acessórios', 45, 9.90, 6.10, 3.66, '2026-08-01'),
+  (14, 14, 'Fita Isolante Automotiva', 'Acessórios', 28, 5.90, 3.80, 2.28, '2026-08-01'),
+  (15, 15, 'Relé Auxiliar 12V 40A', 'Acessórios', 14, 16.90, 8.70, 5.22, '2026-08-01'),
+  (16, 16, 'Terminal Olhal Kit 50un', 'Acessórios', 2, 13.90, 8.40, 5.04, '2026-08-01'),
+  (17, 17, 'Buzina Caracol 12V', 'Buzinas', 24, 27.90, 14.90, 8.94, '2026-08-01'),
+  (18, 18, 'Buzina Eletrônica Dupla', 'Buzinas', 11, 39.90, 20.90, 12.54, '2026-08-01'),
+  (19, 19, 'Buzina Moto 12V', 'Buzinas', 7, 15.90, 9.10, 5.46, '2026-08-01'),
+  (20, 20, 'Buzina Ar Pneumática', 'Buzinas', 1, 89.90, 44.90, 26.94, '2026-08-01');
 
 -- VENDA (os totais não são colunas: o back soma os itens)
 INSERT INTO venda (id, numero_venda, status, data_criacao, data_finalizacao, fk_cliente, cliente_nome, fk_usuario) VALUES
