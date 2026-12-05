@@ -11,5 +11,6 @@ public record ProdutoCadastroResponseDto(Integer id,
                                          Integer quantidadeInicial,
                                          BigDecimal valor,
                                          BigDecimal lucro,
+                                         BigDecimal lucroEmpresa,
                                          LocalDate data) {
 }

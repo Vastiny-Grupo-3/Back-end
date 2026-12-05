@@ -44,6 +44,7 @@ public class ProdutoMapper {
                 cadastro.getQuantidadeInicial(),
                 cadastro.getValor(),
                 cadastro.getLucro(),
+                cadastro.getLucroEmpresa(),
                 cadastro.getData()
         );
     }

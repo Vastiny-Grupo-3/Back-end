@@ -82,11 +82,12 @@ public class VendaService {
         return this.vendaRepository.save(venda);
     }
 
-    /** Troca o cliente do carrinho. Os itens já adicionados mantêm o preço com que entraram. */
+    /** Troca o cliente e atualiza o preço de cada item para o preço desse cliente. Sem cliente, usa o do consumidor. */
     @Transactional
     public Venda trocarCliente(Integer id, Integer clienteId) {
         Venda venda = aberta(id);
         definirCliente(venda, clienteId);
+        atualizarPrecosDosItens(venda);
         return this.vendaRepository.save(venda);
     }
 
@@ -160,8 +161,6 @@ public class VendaService {
         item.setQuantidade(novaQuantidade);
         if (desconto != null) {
             item.setDesconto(desconto.setScale(2, RoundingMode.HALF_UP));
-        } else if (item.getDesconto().compareTo(valorLinha) > 0) {
-            item.setDesconto(valorLinha.setScale(2, RoundingMode.HALF_UP));
         }
         return this.vendaRepository.save(venda);
     }
@@ -215,6 +214,10 @@ public class VendaService {
             Produto produto = item.getProduto();
             produto.setQtdEstoque(produto.getQtdEstoque() - item.getQuantidade());
             this.produtoRepository.save(produto);
+            BigDecimal valorLinha = item.getPrecoUnitario().multiply(BigDecimal.valueOf(item.getQuantidade()));
+            if (item.getDesconto() != null && item.getDesconto().compareTo(valorLinha) > 0) {
+                item.setDesconto(valorLinha.setScale(2, RoundingMode.HALF_UP));
+            }
         }
 
         SequenciaVenda sequencia = this.sequenciaVendaRepository.buscarParaAtualizar(SequenciaVenda.ID_UNICO)
@@ -261,5 +264,21 @@ public class VendaService {
                 .orElseThrow(() -> new ValidacaoException("Cliente não encontrado.", "clienteId"));
         venda.setCliente(cliente);
         venda.setClienteNome(cliente.getNome());
+    }
+
+    /**
+     * Recalcula o preço de venda dos itens já no carrinho. O custo gravado no item não muda.
+     * O desconto informado permanece. Se passar do novo valor da linha, a cobrança usa só até
+     * esse valor e o desconto volta quando o preço couber de novo. Na finalização, o que passou
+     * da linha é gravado no limite dela.
+     */
+    private void atualizarPrecosDosItens(Venda venda) {
+        boolean empresa = venda.getCliente() != null && venda.getCliente().getTipo() == TipoCliente.EMPRESA;
+        for (ItemVenda item : venda.getItens()) {
+            Produto produto = item.getProduto();
+            item.setTipoPreco(empresa ? TipoCliente.EMPRESA : TipoCliente.PESSOA_FISICA);
+            BigDecimal preco = empresa ? produto.getPrecoEmpresa() : produto.getPrecoConsumidor();
+            item.setPrecoUnitario(preco);
+        }
     }
 }

@@ -24,7 +24,7 @@ public class VendaMapper {
             ItemVendaResponseDto dto = toItemResponse(item);
             itens.add(dto);
             subtotal = subtotal.add(dto.valorLinha());
-            descontos = descontos.add(dto.desconto());
+            descontos = descontos.add(dto.valorLinha().subtract(dto.total()));
             lucro = lucro.add(dto.lucro());
             quantidadeProdutos += dto.quantidade();
         }
@@ -55,8 +55,9 @@ public class VendaMapper {
         BigDecimal quantidade = BigDecimal.valueOf(item.getQuantidade());
         BigDecimal preco = item.getPrecoUnitario();
         BigDecimal custo = item.getCustoUnitario();
-        BigDecimal desconto = item.getDesconto() == null ? BigDecimal.ZERO : item.getDesconto();
+        BigDecimal informado = item.getDesconto() == null ? BigDecimal.ZERO : item.getDesconto();
         BigDecimal valorLinha = quantidade.multiply(preco);
+        BigDecimal desconto = informado.min(valorLinha);
         BigDecimal lucroUnitario = preco.subtract(custo);
 
         return new ItemVendaResponseDto(
@@ -72,7 +73,7 @@ public class VendaMapper {
                 dinheiro(preco),
                 dinheiro(custo),
                 dinheiro(lucroUnitario),
-                dinheiro(desconto),
+                dinheiro(informado),
                 dinheiro(valorLinha),
                 dinheiro(valorLinha.subtract(desconto)),
                 dinheiro(quantidade.multiply(lucroUnitario).subtract(desconto))
