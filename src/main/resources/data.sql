@@ -5,6 +5,7 @@
 --   (mariana@vastiny.com e carlos@vastiny.com têm a mesma senha). Só para desenvolvimento.
 -- Vendas finalizadas de 22/08/2026 a 25/10/2026 (números 1 a 63). Clientes EMPRESA (ids 2, 4 e 6)
 -- pagam o preço de empresa; os demais e as vendas sem cliente, o preço do consumidor.
+-- Eduardo Ribeiro (id 1) passou a EMPRESA em 26/10/2026 (planilha UAT); as compras dele são anteriores.
 USE vastiny;
 
 -- Tabelas do modelo antigo que não existem mais (só em bancos que vieram da versão anterior).
@@ -28,7 +29,7 @@ INSERT INTO usuario (id, nome, email, senha, data_cadastro) VALUES
 
 -- CLIENTE (tipo: PESSOA_FISICA ou EMPRESA)
 INSERT INTO cliente (id, nome, telefone, descricao, tipo, data_cadastro) VALUES
-  (1, 'Eduardo Ribeiro', '(11) 98765-4321', '', 'PESSOA_FISICA', '2026-08-02 09:00:00'),
+  (1, 'Eduardo Ribeiro', '(11) 98765-4321', '', 'EMPRESA', '2026-08-02 09:00:00'),
   (2, 'Auto Peças Silva', '(11) 3456-7890', '', 'EMPRESA', '2026-08-03 09:00:00'),
   (3, 'Fernanda Alves', '(11) 97654-3210', '', 'PESSOA_FISICA', '2026-08-04 09:00:00'),
   (4, 'Oficina do Zé', '(11) 91234-5678', '', 'EMPRESA', '2026-08-05 09:00:00'),
@@ -37,7 +38,7 @@ INSERT INTO cliente (id, nome, telefone, descricao, tipo, data_cadastro) VALUES
   (7, 'Juliana Costa', '(11) 98888-1122', '', 'PESSOA_FISICA', '2026-08-08 09:00:00'),
   (8, 'Roberto Nunes', NULL, '', 'PESSOA_FISICA', '2026-08-09 09:00:00');
 
--- CLIENTE_VERSAO (uma versão do cadastro de cada cliente)
+-- CLIENTE_VERSAO (uma versão do cadastro de cada cliente; Eduardo Ribeiro tem duas)
 INSERT INTO cliente_versao (fk_cliente, nome, telefone, descricao, tipo, data_alteracao) VALUES
   (1, 'Eduardo Ribeiro', '(11) 98765-4321', '', 'PESSOA_FISICA', '2026-08-02'),
   (2, 'Auto Peças Silva', '(11) 3456-7890', '', 'EMPRESA', '2026-08-03'),
@@ -46,7 +47,8 @@ INSERT INTO cliente_versao (fk_cliente, nome, telefone, descricao, tipo, data_al
   (5, 'Marcos Pereira', '(21) 99876-5432', '', 'PESSOA_FISICA', '2026-08-06'),
   (6, 'Moto Center Norte', '(11) 2345-6789', '', 'EMPRESA', '2026-08-07'),
   (7, 'Juliana Costa', '(11) 98888-1122', '', 'PESSOA_FISICA', '2026-08-08'),
-  (8, 'Roberto Nunes', NULL, '', 'PESSOA_FISICA', '2026-08-09');
+  (8, 'Roberto Nunes', NULL, '', 'PESSOA_FISICA', '2026-08-09'),
+  (1, 'Eduardo Ribeiro', '(11) 98765-4321', '', 'EMPRESA', '2026-10-26');
 
 -- CATEGORIA (nivel_*: >= bom é Bom, >= médio é Médio, >= ruim é Ruim, abaixo é Crítico)
 INSERT INTO categoria (id, nome, nivel_critico, nivel_ruim, nivel_medio, nivel_bom, data_cadastro, data_alteracao) VALUES

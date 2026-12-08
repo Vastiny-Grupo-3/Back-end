@@ -65,7 +65,7 @@ public class ClienteService {
         boolean mudou = !Objects.equals(clienteBanco.getNome(), cliente.getNome().trim())
                 || !Objects.equals(clienteBanco.getTelefone(), cliente.getTelefone().trim())
                 || !Objects.equals(clienteBanco.getDescricao(), descricao)
-                || cliente.getTipo() != tipo;
+                || clienteBanco.getTipo() != tipo;
 
         clienteBanco.setNome(cliente.getNome().trim());
         clienteBanco.setTelefone(cliente.getTelefone().trim());
