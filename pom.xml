@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>org.springframework.boot</groupId>
@@ -11,7 +11,7 @@
 	<groupId>school.sptech</groupId>
 	<artifactId>vastiny-projeto</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
+	<name>vastiny-projeto</name>
 	<description/>
 	<url/>
 	<licenses>
@@ -104,17 +104,89 @@
 	</dependencies>
 
 	<build>
+		<!-- Versao e exclusoes do JaCoCo: valem para o build, para o check e para o site -->
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.jacoco</groupId>
+					<artifactId>jacoco-maven-plugin</artifactId>
+					<version>0.8.14</version>
+					<configuration>
+						<excludes>
+							<exclude>**/exception/**</exclude>
+							<exclude>**/response/**</exclude>
+							<exclude>**/enums/**</exclude>
+							<exclude>**/config/**</exclude>
+							<exclude>**/shared/**</exclude>
+							<exclude>**/mapper/**</exclude>
+							<exclude>**/*Application.class</exclude>
+						</excludes>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+
+			<!-- Mede a cobertura durante os testes e gera target/site/jacoco/index.html -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>prepare-package</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- A versao padrao (3.12.1) da NoSuchMethodError com o project-info-reports 3.9.0 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-site-plugin</artifactId>
+				<version>3.21.0</version>
+			</plugin>
 		</plugins>
 	</build>
 
+	<!-- Relatorios que aparecem no menu do site (mvnw clean verify site) -->
+	<reporting>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-project-info-reports-plugin</artifactId>
+				<version>3.9.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>report</report>
+						</reports>
+					</reportSet>
+				</reportSets>
+			</plugin>
+		</plugins>
+	</reporting>
+
 	<profiles>
-		<!-- Cobertura de testes (opcional): mvnw verify -Pcobertura
-		     Relatorio em target/site/jacoco/index.html; falha se cobrir menos de 50% das linhas. -->
+		<!-- Exigir cobertura minima (opcional): mvnw clean verify -Pcobertura
+		     Falha o build se algum pacote tiver menos de 80% de linhas ou de branches cobertos. -->
 		<profile>
 			<id>cobertura</id>
 			<build>
@@ -122,35 +194,26 @@
 					<plugin>
 						<groupId>org.jacoco</groupId>
 						<artifactId>jacoco-maven-plugin</artifactId>
-						<version>0.8.14</version>
 						<executions>
 							<execution>
-								<id>preparar-agente</id>
-								<goals>
-									<goal>prepare-agent</goal>
-								</goals>
-							</execution>
-							<execution>
-								<id>relatorio</id>
-								<phase>test</phase>
-								<goals>
-									<goal>report</goal>
-								</goals>
-							</execution>
-							<execution>
-								<id>verificar-cobertura</id>
+								<id>jacoco-check</id>
 								<goals>
 									<goal>check</goal>
 								</goals>
 								<configuration>
 									<rules>
 										<rule>
-											<element>BUNDLE</element>
+											<element>PACKAGE</element>
 											<limits>
 												<limit>
 													<counter>LINE</counter>
 													<value>COVEREDRATIO</value>
-													<minimum>0.50</minimum>
+													<minimum>0.80</minimum>
+												</limit>
+												<limit>
+													<counter>BRANCH</counter>
+													<value>COVEREDRATIO</value>
+													<minimum>0.80</minimum>
 												</limit>
 											</limits>
 										</rule>
